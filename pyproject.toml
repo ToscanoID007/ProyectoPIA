@@ -1,0 +1,21 @@
+[project]
+name = "proyectopia"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "ipykernel>=7.4.0",
+    "jupyter>=1.1.1",
+    "matplotlib>=3.11.2",
+    "opencv-python>=5.1.0.95",
+    "pandas>=3.1.2",
+    "pyyaml>=6.0.4",
+    "seaborn>=0.13.2",
+    "torch>=2.15.0",
+    "torchvision>=0.29.2",
+    "ultralytics>=8.4.226",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.6",
+]
