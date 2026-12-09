@@ -1,68 +1,49 @@
-﻿# Proyecto PIA - YOLO26
+﻿# Proyecto PIA Vision
 
-Proyecto de deteccion de equipo de proteccion personal
-utilizando redes neuronales YOLO26.
+Sistema de vision artificial para detectar rejas y botellas sobre una plataforma.
 
-## Requisitos
+## Objetivo
+Desarrollar una aplicacion de escritorio que capture video, detecte objetos,
+delimite una region de interes y permita contabilizar objetos dentro de ella.
 
+## Tecnologias
 - Python 3.12
-- UV
-- PyTorch
-- Ultralytics
-- GPU NVIDIA recomendada
+- Ultralytics YOLO26
+- PyTorch y Torchvision
+- OpenCV
+- PySide6
+- PyInstaller
+- UV para gestion del entorno de desarrollo
 
-## Dataset
+## Estructura
+- `train_bbx.py`: entrenamiento del detector BBX.
+- `PIA_Vision/`: aplicacion de escritorio.
+- `notebooks/`: analisis y experimentacion.
+- `docs/`: documentacion tecnica y decisiones.
 
-DATASET/
-  train/
-  valid/
-  test/
-  data.yaml
+## Aplicacion
+La aplicacion utiliza PySide6 para la interfaz, OpenCV para captura de video,
+Ultralytics para inferencia y PyTorch como motor de ejecucion.
 
-El dataset se mantiene fuera del control de versiones.
+El entorno de ejecucion de PIA Vision utiliza PyTorch CPU para facilitar
+su distribucion en equipos Windows sin GPU NVIDIA.
+
+## Estado de desarrollo
+- [x] Captura de camara.
+- [x] Carga de modelos `.pt`.
+- [x] Inferencia en tiempo real.
+- [x] Ajuste de confianza.
+- [ ] Delimitacion poligonal editable.
+- [ ] Guardado y recuperacion del area.
+- [ ] Seguimiento persistente de objetos.
+- [ ] Conteo de objetos unicos.
+- [ ] Asociacion de botellas con rejas.
+- [ ] Exportacion de resultados JSON.
 
 ## Entrenamiento
+El detector utiliza las clases `botella` y `reja`.
+El entrenamiento y la aplicacion mantienen entornos independientes.
 
-```powershell
-uv run python train_pia.py
-```
-
-## Verificar entorno
-
-```powershell
-uv run python scripts/check_environment.py
-```
-
-## Notebooks
-
-Los notebooks se utilizaran para analizar:
-
-- Precision
-- Recall
-- mAP50
-- mAP50-95
-- Matrices de confusion
-- Curvas de entrenamiento
-- Comparacion entre experimentos
-
-## Gestion de dependencias
-
-Agregar paquete:
-
-```powershell
-uv add nombre_paquete
-```
-
-Actualizar entorno:
-
-```powershell
-uv sync
-```
-
-## Git
-
-Consultar cambios:
-
-```powershell
-git status
-```
+## Documentacion
+Consultar la carpeta `docs/` para conocer las decisiones de arquitectura,
+justificaciones tecnologicas y avances.

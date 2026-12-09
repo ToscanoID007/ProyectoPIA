@@ -1,27 +1,55 @@
-﻿# Entornos
+﻿# Python
 .venv/
+**/.venv/
 __pycache__/
 *.py[cod]
+*.pyd
 
-# Dataset: no subir imagenes ni etiquetas
-DATASET/
-
-# Pesos y resultados
-runs/
-weights/
-*.pt
-*.onnx
-*.engine
-
-# Jupyter
-.ipynb_checkpoints/
-
-# Configuracion local
+# Entornos y configuracion local
 .env
+.env.*
 .vscode/
 .idea/
 
-# Archivos temporales
+# Datasets e imagenes
+DATASET/
+ProyectoPIAv2*/
+Imagenes_SinEtiquetar/
+exportv1/
+fotos_vision_agv/
+videoToImagen/
+videos/
+captures/
+**/captures/
+
+# Modelos y exportaciones
+*.pt
+*.onnx
+*.engine
+*.torchscript
+
+# Entrenamientos y resultados
+runs/
+runs_*/
+weights/
+results/
+wandb/
+
+# Compilacion y distribucion
+build/
+dist/
+*.spec
+
+# Archivos comprimidos
+*.zip
+*.rar
+*.7z
+
+# Temporales
 *.log
+*.tmp
 .DS_Store
 Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
