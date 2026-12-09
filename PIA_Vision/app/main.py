@@ -18,6 +18,7 @@ from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtGui import QImage
 
 from roi_editor import ROIEditor
+from inventory_writer import InventoryWriter
 from trackers.reja_tracker import RejaRegistry
 from trackers.bottle_tracker import BottleRegistry
 from trackers.association import (
@@ -48,42 +49,7 @@ class CameraWorker(QThread):
         self.reja_registry = RejaRegistry(memory_seconds=2.0)
         self.bottle_registry = BottleRegistry(memory_seconds=0.7)
         self.association_stabilizer = AssociationStabilizer(hold_seconds=0.5)
-        self.last_json_write = 0.0
-
-    def write_current_count(self, counts, reja_tracks):
-        now = time.monotonic()
-
-        if now - self.last_json_write < 0.5:
-            return
-
-        rejas = [
-            {
-                "id": index,
-                "botellas": int(counts.get(reja_id, 0))
-            }
-            for index, reja_id in enumerate(sorted(reja_tracks), start=1)
-        ]
-
-        data = {
-            "rejas": rejas,
-            "total_rejas": len(rejas),
-            "total_botellas": sum(item["botellas"] for item in rejas)
-        }
-
-        try:
-            OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-
-            temporary_path = CURRENT_COUNT_PATH.with_suffix(".tmp")
-            temporary_path.write_text(
-                json.dumps(data, ensure_ascii=False, indent=2),
-                encoding="utf-8"
-            )
-            temporary_path.replace(CURRENT_COUNT_PATH)
-
-            self.last_json_write = now
-
-        except OSError as error:
-            print(f"Error al guardar el conteo JSON: {error}")
+        self.inventory_writer = InventoryWriter(CURRENT_COUNT_PATH)
 
     def set_model(self, model):
         with self.model_lock:
@@ -190,7 +156,7 @@ class CameraWorker(QThread):
                         assignments, bottle_tracks, reja_tracks
                     )
 
-                    self.write_current_count(counts, reja_tracks)
+                    self.inventory_writer.save_if_changed(counts, reja_tracks)
 
                     assigned_total = sum(counts.values())
 
