@@ -1,35 +1,46 @@
-﻿# Proyecto PIA - Vision Artificial
+﻿# Proyecto PIA — Visión por computadora
 
-Sistema de vision artificial para detectar rejas y botellas, asociar botellas con cada reja y generar un conteo actual en JSON.
+Sistema de inteligencia artificial para detectar rejas y botellas mediante YOLO26.
 
-## Estructura
+## Objetivo
+- Detectar rejas y botellas.
+- Seguir objetos mediante tracking.
+- Asociar botellas con sus respectivas rejas.
+- Generar conteos actuales en JSON.
 
-- `PIA_Vision/`: aplicacion de escritorio Windows.
-- `training/`: entrenamiento YOLO26, configuraciones y notebooks.
-- `docs/`: arquitectura y decisiones tecnicas.
+## Componentes
 
-## Requisitos
+### PIA Vision
+Aplicación de escritorio para Windows desarrollada con Python, PySide6, OpenCV y Ultralytics.
 
-- Windows 10/11
-- Python 3.12
-- UV
-- Git
+Consulta: PIA_Vision/docs/HANDOFF_TECNICO.md
 
-## Aplicacion
+### Entrenamiento
+La carpeta training contiene scripts, configuraciones y notebooks para entrenar y evaluar modelos YOLO26.
 
-Consultar `PIA_Vision/docs/HANDOFF_TECNICO.md`.
+## Comenzar
 
-## Entrenamiento
+Clonar el proyecto:
 
-El entrenamiento utiliza YOLO26 BBX con las clases `botella` y `reja`.
+    git clone https://github.com/ToscanoID007/ProyectoPIA.git
 
-1. Instalar dependencias desde `training/`.
-2. Colocar el dataset localmente, sin subirlo al repositorio.
-3. Configurar la ruta del dataset.
-4. Ejecutar `train_bbx.py`.
+Entrar al repositorio:
 
-Los datasets, pesos y resultados de entrenamiento no forman parte del repositorio.
+    cd ProyectoPIA
 
-## Importante
+Abrir Claude Code:
 
-La aplicacion y el entrenamiento utilizan entornos independientes.
+    claude
+
+Antes de modificar código, Claude debe leer CLAUDE.md.
+
+## Recursos privados
+
+Los datasets, modelos .pt y resultados de entrenamiento no están incluidos. Consulta docs/PAQUETE_PRIVADO.md.
+
+## Colaboración
+- Trabajar mediante ramas.
+- No modificar main directamente.
+- Ejecutar pruebas.
+- No subir modelos ni datasets.
+- No publicar credenciales.
