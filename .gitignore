@@ -57,3 +57,17 @@ Thumbs.db
 # Datos locales de PIA Vision
 /PIA_Vision/config/
 /PIA_Vision/output/
+
+# Datos privados y resultados de entrenamiento
+training/DATASET/
+training/runs/
+training/runs_bbx/
+training/weights/
+training/*.pt
+training/*.zip
+training/*.onnx
+training/*.engine
+training/.venv/
+training/__pycache__/
+training/.env*
+
