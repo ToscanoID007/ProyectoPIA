@@ -53,3 +53,7 @@ Thumbs.db
 
 # Jupyter
 .ipynb_checkpoints/
+
+# Datos locales de PIA Vision
+/PIA_Vision/config/
+/PIA_Vision/output/
