@@ -1,4 +1,4 @@
-
+﻿
 from pathlib import Path
 import torch
 import torch.nn.functional as F
@@ -7,10 +7,10 @@ from ultralytics import YOLO
 
 
 # ============================================================
-# 1. CONFIGURACIÓN DEL PROYECTO
+# 1. CONFIGURACIÃ“N DEL PROYECTO
 # ============================================================
 
-ROOT = Path(r"C:\Users\andro\Documents\ProyectoPIA")
+ROOT = Path(__file__).resolve().parent
 DATASET = ROOT / "DATASET"
 DATA_YAML = DATASET / "data.yaml"
 
@@ -34,12 +34,12 @@ HOOK_HANDLES = []
 
 if not DATA_YAML.exists():
     raise FileNotFoundError(
-        f"No se encontró el archivo: {DATA_YAML}"
+        f"No se encontrÃ³ el archivo: {DATA_YAML}"
     )
 
 if not torch.cuda.is_available():
     raise RuntimeError(
-        "No se detectó CUDA. Revisa la instalación de PyTorch."
+        "No se detectÃ³ CUDA. Revisa la instalaciÃ³n de PyTorch."
     )
 
 print("=" * 55)
@@ -49,7 +49,7 @@ print("=" * 55)
 print("GPU:", torch.cuda.get_device_name(0))
 print("PyTorch:", torch.__version__)
 print("Dataset:", DATASET)
-print("Configuración:", DATA_YAML)
+print("ConfiguraciÃ³n:", DATA_YAML)
 
 
 # ============================================================
@@ -58,10 +58,10 @@ print("Configuración:", DATA_YAML)
 
 def dropout_hook(module, inputs, output):
     """
-    Apaga aleatoriamente canales de activación
+    Apaga aleatoriamente canales de activaciÃ³n
     durante el entrenamiento.
 
-    En evaluación permanece desactivado.
+    En evaluaciÃ³n permanece desactivado.
     """
 
     if isinstance(output, torch.Tensor):
@@ -141,13 +141,13 @@ print("\nModelo cargado:", MODEL_NAME)
 model.add_callback("on_train_start", apply_dropout)
 model.add_callback("on_train_epoch_start", apply_dropout)
 
-# Retirar hooks después de guardar checkpoints
+# Retirar hooks despuÃ©s de guardar checkpoints
 model.add_callback("on_model_save", remove_dropout)
 model.add_callback("on_train_end", remove_dropout)
 
 
 # ============================================================
-# 5. CONFIGURACIÓN DEL ENTRENAMIENTO
+# 5. CONFIGURACIÃ“N DEL ENTRENAMIENTO
 # ============================================================
 
 training_config = {
@@ -169,19 +169,19 @@ training_config = {
     "weight_decay": 0.0005,
     "warmup_epochs": 3,
 
-    # Regularización y estabilidad
+    # RegularizaciÃ³n y estabilidad
     "patience": 35,
     "cos_lr": True,
     "amp": True,
     "deterministic": True,
     "seed": SEED,
 
-    # Ajuste de imágenes
+    # Ajuste de imÃ¡genes
     "hsv_h": 0.015,
     "hsv_s": 0.35,
     "hsv_v": 0.25,
 
-    # Transformaciones geométricas
+    # Transformaciones geomÃ©tricas
     "degrees": 3.0,
     "translate": 0.05,
     "scale": 0.25,
@@ -230,7 +230,7 @@ try:
 
     print("Resultados:", results.save_dir)
     print("Mejores pesos:", results.save_dir / "weights" / "best.pt")
-    print("Últimos pesos:", results.save_dir / "weights" / "last.pt")
+    print("Ãšltimos pesos:", results.save_dir / "weights" / "last.pt")
 
 except Exception:
 
@@ -242,3 +242,4 @@ finally:
     remove_dropout(None)
 
 print("\nProceso terminado.")
+

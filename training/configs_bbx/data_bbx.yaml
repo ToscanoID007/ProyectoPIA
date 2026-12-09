@@ -1,4 +1,4 @@
-path: C:/Users/andro/Documents/ProyectoPIA/ProyectoPIAv2.v1-v2_proyectopiabbx.yolo26
+﻿path: ./ProyectoPIAv2.v1-v2_proyectopiabbx.yolo26
 train: train/images
 val: valid/images
 test: test/images
@@ -6,3 +6,4 @@ nc: 2
 names:
   0: botella
   1: reja
+
