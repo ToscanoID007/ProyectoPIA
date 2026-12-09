@@ -18,6 +18,7 @@ from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtGui import QImage
 
 from roi_editor import ROIEditor
+from roi_filter import get_roi_keep_indices
 from inventory_writer import InventoryWriter
 from trackers.reja_tracker import RejaRegistry
 from trackers.bottle_tracker import BottleRegistry
@@ -120,19 +121,11 @@ class CameraWorker(QThread):
                         polygon = self.roi_polygon
 
                     if polygon and result.boxes is not None:
-                        height, width = frame.shape[:2]
-                        contour = np.array(
-                            [[x * width, y * height] for x, y in polygon],
-                            dtype=np.float32
-                        ).reshape((-1, 1, 2))
-
-                        keep_indices = []
-                        for i, box in enumerate(result.boxes.xyxy):
-                            x1, y1, x2, y2 = box.tolist()
-                            anchor = (float((x1 + x2) / 2), float(y2))
-                            if cv2.pointPolygonTest(contour, anchor, False) >= 0:
-                                keep_indices.append(i)
-
+                        keep_indices = get_roi_keep_indices(
+                            result.boxes.xyxy,
+                            polygon,
+                            frame.shape
+                        )
                         result = result[keep_indices]
 
                     reja_count = self.reja_registry.update(
