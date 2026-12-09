@@ -21,21 +21,28 @@
     return intersection_area / bottle_area
 
 
-def associate_bottles_to_rejas(
+def classify_bottles_to_rejas(
     bottles,
     rejas,
     min_overlap=0.20,
     min_margin=0.08
 ):
     """
-    Asocia cada botella a una reja utilizando intersección de BBX.
+    Clasifica botellas seg?n su relaci?n espacial con las rejas.
+
+    Estados:
+        assigned: pertenece claramente a una reja.
+        ambiguous: existe m?s de una asignaci?n posible.
+        outside: no tiene suficiente superposici?n.
 
     Devuelve:
         assignments: ID de botella -> ID de reja o None.
-        counts: ID de reja -> número de botellas asignadas.
+        statuses: ID de botella -> estado.
+        counts: ID de reja -> n?mero de botellas asignadas.
     """
 
     assignments = {}
+    statuses = {}
     counts = {reja_id: 0 for reja_id in rejas}
 
     for bottle_id, bottle in bottles.items():
@@ -52,21 +59,47 @@ def associate_bottles_to_rejas(
 
         if not candidates:
             assignments[bottle_id] = None
+            statuses[bottle_id] = "outside"
             continue
 
         best_ratio, best_reja = candidates[0]
         second_ratio = candidates[1][0] if len(candidates) > 1 else 0.0
 
-        if (
-            best_ratio >= min_overlap
-            and best_ratio - second_ratio >= min_margin
-        ):
-            assignments[bottle_id] = best_reja
-            counts[best_reja] += 1
-        else:
+        if best_ratio < min_overlap:
             assignments[bottle_id] = None
+            statuses[bottle_id] = "outside"
+
+        elif best_ratio - second_ratio < min_margin:
+            assignments[bottle_id] = None
+            statuses[bottle_id] = "ambiguous"
+
+        else:
+            assignments[bottle_id] = best_reja
+            statuses[bottle_id] = "assigned"
+            counts[best_reja] += 1
+
+    return assignments, statuses, counts
+
+
+def associate_bottles_to_rejas(
+    bottles,
+    rejas,
+    min_overlap=0.20,
+    min_margin=0.08
+):
+    """
+    Mantiene compatibilidad con el formato de asociaci?n anterior.
+    """
+
+    assignments, _, counts = classify_bottles_to_rejas(
+        bottles,
+        rejas,
+        min_overlap,
+        min_margin
+    )
 
     return assignments, counts
+
 import time
 
 
