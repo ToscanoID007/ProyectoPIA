@@ -21,7 +21,7 @@ from roi_editor import ROIEditor
 from trackers.reja_tracker import RejaRegistry
 from trackers.bottle_tracker import BottleRegistry
 from trackers.association import (
-    associate_bottles_to_rejas,
+    classify_bottles_to_rejas,
     AssociationStabilizer
 )
 
@@ -179,7 +179,7 @@ class CameraWorker(QThread):
                     reja_tracks = self.reja_registry.get_tracks()
                     bottle_tracks = self.bottle_registry.get_tracks()
 
-                    assignments, counts = associate_bottles_to_rejas(
+                    assignments, statuses, counts = classify_bottles_to_rejas(
                         bottle_tracks,
                         reja_tracks,
                         min_overlap=0.20,
@@ -193,18 +193,28 @@ class CameraWorker(QThread):
                     self.write_current_count(counts, reja_tracks)
 
                     assigned_total = sum(counts.values())
+
+                    # Etiquetas consecutivas coherentes entre rejas y botellas.
+                    reja_labels = {
+                        reja_id: index
+                        for index, reja_id in enumerate(
+                            sorted(reja_tracks), start=1
+                        )
+                    }
+
                     association_summary = (
                         ' | '.join(
-                            f'R{reja_id}: {count}'
+                            f'R{reja_labels[reja_id]}: {count}'
                             for reja_id, count in sorted(counts.items())
                         ) or 'Sin rejas'
                     )
 
+                    # YOLO conserva las mascaras; las cajas se dibujan manualmente.
                     frame = result.plot(
-                        boxes=True,
+                        boxes=False,
                         masks=True,
-                        labels=True,
-                        conf=True
+                        labels=False,
+                        conf=False
                     )
 
                     # Visualizacion de asignaciones botella-reja.
@@ -229,12 +239,17 @@ class CameraWorker(QThread):
                             if str(class_name).strip().lower() == "botella":
                                 reja_id = assignments.get(track_id)
 
-                                if reja_id is not None:
+                                status = statuses.get(track_id, "outside")
+
+                                if status == "assigned" and reja_id is not None:
                                     color = (0, 255, 0)
-                                    label = f"Botella -> R{reja_id}"
+                                    label = f"Botella -> R{reja_labels.get(reja_id, '?')}"
+                                elif status == "ambiguous":
+                                    color = (0, 255, 255)
+                                    label = "Botella ambigua"
                                 else:
                                     color = (0, 0, 255)
-                                    label = "Botella sin asignar"
+                                    label = "Botella fuera"
 
                                 cv2.rectangle(
                                     frame, (x1, y1), (x2, y2),
@@ -259,7 +274,7 @@ class CameraWorker(QThread):
                             color, 2
                         )
                         cv2.putText(
-                            frame, f"R{index}",
+                            frame, f"R{reja_labels[reja_id]}",
                             (x1, max(y1 - 8, 20)),
                             cv2.FONT_HERSHEY_SIMPLEX,
                             0.7, color, 2
